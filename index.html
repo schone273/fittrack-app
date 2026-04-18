@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FitTrack">
+<meta name="theme-color" content="#1D9E75">
+<title>FitTrack — Personalizovani trening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-mid: #5DCAA5;
+    --green-dark: #0F6E56;
+    --green-darker: #085041;
+    --blue: #378ADD;
+    --blue-light: #E6F1FB;
+    --blue-dark: #185FA5;
+    --amber: #EF9F27;
+    --amber-light: #FAEEDA;
+    --amber-dark: #854F0B;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --coral-dark: #993C1D;
+    --gray-50: #F8F9FA;
+    --gray-100: #F1F3F4;
+    --gray-200: #E8EAED;
+    --gray-300: #DADCE0;
+    --gray-500: #9AA0A6;
+    --gray-700: #5F6368;
+    --gray-900: #202124;
+    --text-primary: #1a1a1a;
+    --text-secondary: #5f6368;
+    --text-hint: #9aa0a6;
+    --border: rgba(0,0,0,0.08);
+    --border-mid: rgba(0,0,0,0.14);
+    --surface: #ffffff;
+    --bg: #F4F6F8;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --nav-h: 72px;
+    --topbar-h: 60px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    min-height: 100vh;
+    background: var(--bg);
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding-bottom: calc(var(--nav-h) + 8px); min-height: 100vh; }
+  .screen.active { display: block; }
+  #screen-auth { padding-bottom: 0; }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: var(--topbar-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-left {}
+  .topbar-title { font-size: 17px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.3px; }
+  .topbar-sub { font-size: 12px; color: var(--text-hint); margin-top: 1px; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: var(--nav-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: none;
+    align-items: center;
+    padding: 0 8px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 100;
+  }
+  .bottom-nav.visible { display: flex; }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    transition: background 0.15s;
+  }
+  .nav-item:active { background: var(--gray-100); }
+  .nav-item svg { width: 22px; height: 22px; stroke: var(--text-hint); stroke-width: 1.8; fill: none; transition: stroke 0.15s; }
+  .nav-label { font-size: 10px; color: var(--text-hint); font-weight: 500; transition: color 0.15s; }
+  .nav-item.active svg { stroke: var(--green); }
+  .nav-item.active .nav-label { color: var(--green); }
+
+  /* ── TYPOGRAPHY ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-hint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 16px 20px 8px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    padding: 16px 18px;
+    margin: 0 16px 12px;
+  }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; }
+
+  /* ── METRIC GRID ── */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 16px 12px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    padding: 14px;
+  }
+  .metric-label { font-size: 11px; color: var(--text-hint); font-weight: 500; margin-bottom: 4px; }
+  .metric-value { font-size: 24px; font-weight: 600; color: var(--text-primary); line-height: 1; letter-spacing: -0.5px; }
+  .metric-unit { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+  .metric-delta { font-size: 11px; margin-top: 4px; color: var(--green-dark); }
+  .metric-delta.neutral { color: var(--text-hint); }
+
+  /* ── AI TIP ── */
+  .ai-tip {
+    background: var(--green-light);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin: 12px 16px;
+    border: 1px solid rgba(29,158,117,0.15);
+  }
+  .ai-tag {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--green-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ai-tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    display: block;
+  }
+  .ai-text { font-size: 13px; color: var(--green-darker); line-height: 1.6; }
+
+  /* ── STREAK ── */
+  .streak-row { display: flex; gap: 8px; }
+  .streak-dot {
+    flex: 1;
+    aspect-ratio: 1;
+    max-width: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .s-on { background: var(--green); color: white; }
+  .s-off { background: var(--gray-100); color: var(--text-hint); }
+  .s-today { background: var(--green-light); color: var(--green-dark); border: 2px solid var(--green); }
+
+  /* ── EXERCISE ROWS ── */
+  .ex-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .ex-detail { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .log-btn {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border: 1px solid var(--border-mid);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    font-family: var(--font);
+  }
+  .log-btn.done {
+    background: var(--green-light);
+    color: var(--green-dark);
+    border-color: var(--green-mid);
+  }
+  .log-btn:active { transform: scale(0.96); }
+
+  /* ── PROGRESS BARS ── */
+  .prog-wrap { margin-bottom: 12px; }
+  .prog-head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .prog-name { font-size: 13px; color: var(--text-primary); font-weight: 500; }
+  .prog-val { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+  .prog-bg { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+  /* ── BAR CHART ── */
+  .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 100px; }
+  .bc { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bc-bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.4s ease; }
+  .bc-lbl { font-size: 9px; color: var(--text-hint); font-weight: 500; }
+  .bc-val { font-size: 9px; color: var(--text-secondary); font-weight: 600; }
+
+  /* ── FORMS ── */
+  .form-field { margin-bottom: 12px; }
+  .form-field label { display: block; font-size: 12px; color: var(--text-secondary); font-weight: 500; margin-bottom: 5px; }
+  .form-field input, .form-field select, .form-field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-family: var(--font);
+    border: 1.5px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    background: var(--gray-50);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+    border-color: var(--green);
+    background: white;
+  }
+  .form-field textarea { resize: none; line-height: 1.5; }
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: -0.2px;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 8px;
+  }
+  .btn-secondary:hover { background: var(--gray-100); }
+
+  /* ── AUTH SCREEN ── */
+  .auth-wrap {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 28px;
+  }
+  .auth-logo {
+    width: 56px;
+    height: 56px;
+    background: var(--green);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .auth-title { font-size: 26px; font-weight: 700; color: var(--text-primary); text-align: center; margin-bottom: 6px; letter-spacing: -0.5px; }
+  .auth-sub { font-size: 14px; color: var(--text-secondary); text-align: center; margin-bottom: 32px; line-height: 1.5; }
+  .auth-toggle { text-align: center; margin-top: 16px; font-size: 14px; color: var(--text-secondary); }
+  .auth-toggle a { color: var(--green); font-weight: 600; cursor: pointer; text-decoration: none; }
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    color: var(--text-hint);
+    font-size: 12px;
+  }
+  .auth-divider::before, .auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-mid);
+  }
+  .error-msg { font-size: 12px; color: #C53030; text-align: center; margin-top: 8px; display: none; }
+
+  /* ── CHAT ── */
+  .chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    min-height: calc(100vh - var(--topbar-h) - var(--nav-h) - 70px);
+  }
+  .msg {
+    max-width: 84%;
+    padding: 11px 15px;
+    font-size: 14px;
+    line-height: 1.55;
+    border-radius: 18px;
+  }
+  .msg-ai {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .msg-user {
+    background: var(--green);
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-typing {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    padding: 14px 18px;
+  }
+  .typing-dots { display: flex; gap: 4px; }
+  .typing-dots span {
+    width: 6px;
+    height: 6px;
+    background: var(--text-hint);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)} }
+
+  .chat-input-bar {
+    position: sticky;
+    bottom: var(--nav-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .chat-input-bar input {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: var(--font);
+    border: 1.5px solid var(--border-mid);
+    border-radius: 24px;
+    background: var(--gray-50);
+    color: var(--text-primary);
+    outline: none;
+  }
+  .chat-input-bar input:focus { border-color: var(--green); background: white; }
+  .send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--green);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+  .send-btn:hover { opacity: 0.88; }
+  .send-btn:active { transform: scale(0.94); }
+
+  .quick-btns {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .quick-btns::-webkit-scrollbar { display: none; }
+  .qb {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border: 1px solid var(--border-mid);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: var(--font);
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .qb:hover { background: var(--green-light); border-color: var(--green-mid); color: var(--green-dark); }
+
+  /* ── PROFILE ── */
+  .profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .p-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--green-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--green-dark);
+    flex-shrink: 0;
+  }
+  .p-name { font-size: 18px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+  .p-email { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+  .info-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .info-row:last-child { border-bottom: none; }
+  .info-k { font-size: 13px; color: var(--text-secondary); }
+  .info-v { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin: 3px;
+  }
+  .badge-green { background: var(--green-light); color: var(--green-darker); }
+  .badge-amber { background: var(--amber-light); color: var(--amber-dark); }
+  .badge-blue { background: var(--blue-light); color: var(--blue-dark); }
+
+  /* ── TOAST ── */
+  .toast {
+    background: var(--green-light);
+    color: var(--green-dark);
+    border: 1px solid var(--green-mid);
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 10px;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── PLAN DAY BADGE ── */
+  .day-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 20px;
+  }
+  .day-upper { background: var(--blue-light); color: var(--blue-dark); }
+  .day-lower { background: var(--amber-light); color: var(--amber-dark); }
+  .day-rest { background: var(--gray-100); color: var(--text-hint); }
+  .day-swim { background: var(--green-light); color: var(--green-dark); }
+
+  /* ── USER PILL ── */
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px 5px 5px;
+    border: 1px solid var(--border-mid);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .user-pill:hover { background: var(--gray-100); }
+  .user-pill-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--green-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green-dark);
+  }
+  .user-pill-name { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+
+  /* ── IMPORT AREA ── */
+  .import-note { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
+
+  /* ── WEEK SCHEDULE ── */
+  .schedule-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .schedule-row:last-child { border-bottom: none; }
+  .schedule-day { font-size: 12px; font-weight: 600; color: var(--text-hint); width: 32px; flex-shrink: 0; }
+  .schedule-check {
+    margin-left: auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .schedule-check.done { background: var(--green); border-color: var(--green); }
+  .schedule-check.done::after {
+    content: '';
+    width: 5px;
+    height: 9px;
+    border: 2px solid white;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+    display: block;
+  }
+
+  /* ── ONBOARDING ── */
+  .onboard-wrap {
+    padding: 24px 20px;
+  }
+  .onboard-step { display: none; }
+  .onboard-step.active { display: block; }
+  .onboard-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; letter-spacing: -0.4px; }
+  .onboard-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5; }
+  .option-grid { display: flex; flex-direction: column; gap: 10px; }
+  .option-card {
+    padding: 14px 16px;
+    border: 1.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .option-card:hover { border-color: var(--green); background: var(--green-light); }
+  .option-card.selected { border-color: var(--green); background: var(--green-light); }
+  .option-card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .option-card-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .option-radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .option-card.selected .option-radio { border-color: var(--green); background: var(--green); }
+  .option-card.selected .option-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: white;
+    display: block;
+  }
+  .progress-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 20px; }
+  .pdot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border-mid);
+    transition: all 0.2s;
+  }
+  .pdot.active { background: var(--green); width: 20px; border-radius: 3px; }
+
+  /* ── SCROLLABLE CONTENT ── */
+  .scroll-content { overflow-y: auto; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══ AUTH SCREEN ═══ -->
+  <div id="screen-auth" class="screen active">
+    <div class="auth-wrap">
+      <div class="auth-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+          <path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/>
+        </svg>
+      </div>
+      <div class="auth-title" id="auth-heading">Dobrodošao u FitTrack</div>
+      <div class="auth-sub" id="auth-subheading">Personalizovani AI trening za svakoga</div>
+
+      <div>
+        <div class="form-field" id="field-name" style="display:none;">
+          <label>Ime i prezime</label>
+          <input type="text" id="inp-name" placeholder="npr. Marko Petrović" autocomplete="name" />
+        </div>
+        <div class="form-field">
+          <label>Email adresa</label>
+          <input type="email" id="inp-email" placeholder="email@primer.com" autocomplete="email" />
+        </div>
+        <div class="form-field">
+          <label>Lozinka</label>
+          <input type="password" id="inp-pass" placeholder="Minimalno 6 karaktera" autocomplete="current-password" />
+        </div>
+        <button class="btn-primary" id="auth-submit-btn" onclick="doAuth()">Prijavi se</button>
+        <div class="error-msg" id="auth-error"></div>
+      </div>
+
+      <div class="auth-divider">ili</div>
+      <button class="btn-secondary" onclick="demoLogin()">Isprobaj bez naloga</button>
+
+      <div class="auth-toggle" style="margin-top:20px;">
+        <span id="auth-toggle-txt">Nemaš nalog? </span>
+        <a onclick="toggleAuthMode()"><span id="auth-toggle-link">Registruj se</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ONBOARDING ═══ -->
+  <div id="screen-onboard" class="screen">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">Postavi profil</div>
+        <div class="topbar-sub" id="onboard-step-label">Korak 1 od 4</div>
+      </div>
+    </div>
+    <div class="onboard-wrap">
+      <div class="progress-dots">
+        <div class="pdot active" id="pdot-0"></div>
+        <div class="pdot" id="pdot-1"></div>
+        <div class="pdot" id="pdot-2"></div>
+        <div class="pdot" id="pdot-3"></div>
+      </div>
+
+      <!-- Step 0: Cilj -->
+      <div class="onboard-step active" id="ostep-0">
+        <div class="onboard-title">Koji je tvoj primarni cilj?</div>
+        <div class="onboard-sub">Bira se AI plan, ishrana i intenzitet.</div>
+        <div class="option-grid">
+          <div class="option-card" onclick="selectOption(this,'goal','mrsavljenje')">
+            <div><div class="option-card-title">Mršavljenje i definicija</div><div class="option-card-sub">Gubiti mast, zadržati mišić</div></div>
+            <div class="option-radio"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'goal','masa')">
+            <div><div class="option-card-title">Povećanje mišićne mase</div><div class="option-card-sub">Bulk i snaga</div></div>
+            <div class="option-radio"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'goal','snaga')">
+            <div><div class="option-card-title">Povećanje snage</div><div class="option-card-sub">Veće težine na glavnim vežbama</div></div>
+            <div class="option-radio"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'goal','kondicija')">
+            <div><div class="option-card-title">Opšta kondicija</div><div class="option-card-sub">Zdravlje i energija</div></div>
+            <div class="option-radio"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Iskustvo -->
+      <div class="onboard-step" id="ostep-1">
+        <div class="onboard-title">Koliko iskustva imaš?</div>
+        <div class="onboard-sub">Prilagođavamo težine i kompleksnost vežbi.</div>
+        <div class="option-grid">
+          <div class="option-card" onclick="selectOption(this,'exp','pocetnik')">
+            <div><div class="option-card-title">Početnik</div><div class="option-card-sub">Manje od godinu dana</div></div>
+            <div class="option-radio"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'exp','srednji')">
+            <div><div class="option-card-title">Srednji nivo</div><div class="option-card-sub">1–3 godine</div></div>
+            <div class="option-radio"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'exp','napredno')">
+            <div><div class="option-card-title">Napredno</div><div class="option-card-sub">3+ godine</div></div>
+            <div class="option-radio"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Dani -->
+      <div class="onboard-step" id="ostep-2">
+        <div class="onboard-title">Koliko dana nedeljno?</div>
+        <div class="onboard-sub">Pravimo raspored oko tvog života.</div>
+        <div class="option-grid">
+          <div class="option-card" onclick="selectOption(this,'days','3')">
+            <div><div class="option-card-title">3 dana</div><div class="option-card-sub">Full body ili Push/Pull/Legs</div></div>
+            <div class="option-radio"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'days','4')">
+            <div><div class="option-card-title">4 dana</div><div class="option-card-sub">Upper/Lower split — idealno</div></div>
+            <div class="option-radio"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'days','5')">
+            <div><div class="option-card-title">5 dana</div><div class="option-card-sub">Push/Pull/Legs + specijalni dani</div></div>
+            <div class="option-radio"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Fizički podaci -->
+      <div class="onboard-step" id="ostep-3">
+        <div class="onboard-title">Fizički podaci</div>
+        <div class="onboard-sub">Koristimo za kalorije, težine i praćenje napretka.</div>
+        <div class="form-field">
+          <label>Visina (cm)</label>
+          <input type="number" id="onb-visina" placeholder="npr. 178" />
+        </div>
+        <div class="form-field">
+          <label>Trenutna težina (kg)</label>
+          <input type="number" id="onb-tezina" placeholder="npr. 88.7" step="0.1" />
+        </div>
+        <div class="form-field">
+          <label>Godine</label>
+          <input type="number" id="onb-godine" placeholder="npr. 42" />
+        </div>
+        <div class="form-field">
+          <label>Pol</label>
+          <select id="onb-pol">
+            <option value="">Izaberi...</option>
+            <option value="M">Muško</option>
+            <option value="Z">Žensko</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="onboard-next-btn" onclick="nextOnboardStep()" style="margin-top:20px;">Nastavi</button>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div id="screen-dashboard" class="screen">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="dash-greeting">Dobro jutro!</div>
+        <div class="topbar-sub" id="dash-date"></div>
+      </div>
+      <div class="user-pill" onclick="goScreen('profile')">
+        <div class="user-pill-avatar" id="dash-avatar">?</div>
+        <span class="user-pill-name" id="dash-uname">Korisnik</span>
+      </div>
+    </div>
+
+    <div class="ai-tip">
+      <div class="ai-tag">AI preporuka danas</div>
+      <div class="ai-text" id="dash-ai-tip">Učitavam tvoj plan...</div>
+    </div>
+
+    <div class="section-title">Ova nedelja</div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Treninzi</div>
+        <div class="metric-value" id="d-treninzi">0<span class="metric-unit"> / 4</span></div>
+        <div class="metric-delta neutral" id="d-treninzi-sub">Još nije počelo</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Streak</div>
+        <div class="metric-value" id="d-streak">0<span class="metric-unit"> dana</span></div>
+        <div class="metric-delta" id="d-streak-sub">Počni danas!</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Telesna masa</div>
+        <div class="metric-value" id="d-masa">—<span class="metric-unit"> kg</span></div>
+        <div class="metric-delta neutral" id="d-masa-sub">Unesi merenje</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Do cilja</div>
+        <div class="metric-value" id="d-cilj">—<span class="metric-unit"> kg</span></div>
+        <div class="metric-delta neutral" id="d-cilj-sub">Postavi cilj</div>
+      </div>
+    </div>
+
+    <div class="section-title">Streak — ova nedelja</div>
+    <div class="card">
+      <div class="streak-row" id="dash-streak-dots"></div>
+    </div>
+
+    <div class="section-title">Brze akcije</div>
+    <div style="display:flex; gap:10px; padding:0 16px 16px;">
+      <button onclick="goScreen('plan')" style="flex:1;padding:14px;background:var(--blue-light);color:var(--blue-dark);border:none;border-radius:var(--radius-md);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);">Otvori plan</button>
+      <button onclick="goScreen('progress')" style="flex:1;padding:14px;background:var(--amber-light);color:var(--amber-dark);border:none;border-radius:var(--radius-md);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);">Unesi merenje</button>
+    </div>
+  </div>
+
+  <!-- ═══ PLAN ═══ -->
+  <div id="screen-plan" class="screen">
+    <div class="topbar">
+      <div class="topbar-title">Plan vežbanja</div>
+    </div>
+
+    <div class="section-title">Danas — gornji deo (Dan A)</div>
+    <div class="card">
+      <div id="today-exercises"></div>
+    </div>
+
+    <div class="section-title">Stomak (2–3× nedeljno)</div>
+    <div class="card">
+      <div class="ex-row">
+        <div><div class="ex-name">Plank</div><div class="ex-detail">3 × 40 sek</div></div>
+        <button class="log-btn" onclick="toggleLog(this)">Zabeleži</button>
+      </div>
+      <div class="ex-row">
+        <div><div class="ex-name">Podizanje nogu</div><div class="ex-detail">3 × 12</div></div>
+        <button class="log-btn" onclick="toggleLog(this)">Zabeleži</button>
+      </div>
+      <div class="ex-row">
+        <div><div class="ex-name">Cable crunch</div><div class="ex-detail">3 × 15 · 20 kg</div></div>
+        <button class="log-btn" onclick="toggleLog(this)">Zabeleži</button>
+      </div>
+      <div class="ex-row">
+        <div><div class="ex-name">Dead bug</div><div class="ex-detail">2 × 10 po strani</div></div>
+        <button class="log-btn" onclick="toggleLog(this)">Zabeleži</button>
+      </div>
+    </div>
+
+    <div class="section-title">Nedeljni raspored</div>
+    <div class="card" id="weekly-schedule"></div>
+
+    <div class="section-title">Progresija</div>
+    <div class="card" style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+      Kada završiš sve serije čistom formom 2 puta zaredom → dodaj <strong style="color:var(--text-primary);">+2.5 kg</strong> na gornji deo i <strong style="color:var(--text-primary);">+5 kg</strong> na donji deo. Pauza između serija: 60–90 sek.
+    </div>
+  </div>
+
+  <!-- ═══ NAPREDAK ═══ -->
+  <div id="screen-progress" class="screen">
+    <div class="topbar">
+      <div class="topbar-title">Napredak</div>
+    </div>
+
+    <div class="section-title">Unesi merenje</div>
+    <div class="card">
+      <div class="form-field">
+        <label>Telesna masa (kg)</label>
+        <input type="number" id="inp-masa" placeholder="npr. 88.2" step="0.1" />
+      </div>
+      <div class="form-field">
+        <label>Obim struka (cm)</label>
+        <input type="number" id="inp-struk" placeholder="npr. 87" step="0.5" />
+      </div>
+      <div class="form-field">
+        <label>Kako se osećaš?</label>
+        <select id="inp-osecaj">
+          <option value="">Izaberi...</option>
+          <option>Odlično — pun energije</option>
+          <option>Dobro</option>
+          <option>Umorno / bolovi u mišićima</option>
+          <option>Loše — trebam odmor</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="saveMeasurement()">Sačuvaj merenje</button>
+      <div class="toast" id="meas-toast">Merenje sačuvano!</div>
+    </div>
+
+    <div class="section-title">Trend težine</div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-size:12px; color:var(--text-secondary);">Start: <span id="start-mass">—</span> kg</span>
+        <span style="font-size:12px; font-weight:600; color:var(--green-dark);">Sada: <span id="current-mass">—</span> kg</span>
+      </div>
+      <div class="bar-chart" id="mass-chart">
+        <div style="width:100%; text-align:center; color:var(--text-hint); font-size:13px; padding:20px 0;">Unesi prvo merenje</div>
+      </div>
+    </div>
+
+    <div class="section-title">Snaga po vežbama</div>
+    <div class="card" id="strength-progress">
+      <div class="prog-wrap">
+        <div class="prog-head"><span class="prog-name">Bench press</span><span class="prog-val">20 → 27.5 kg</span></div>
+        <div class="prog-bg"><div class="prog-fill" style="width:55%; background:var(--green);"></div></div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-head"><span class="prog-name">Lat mašina</span><span class="prog-val">35 → 42.5 kg</span></div>
+        <div class="prog-bg"><div class="prog-fill" style="width:62%; background:var(--blue);"></div></div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-head"><span class="prog-name">Leg press</span><span class="prog-val">80 → 110 kg</span></div>
+        <div class="prog-bg"><div class="prog-fill" style="width:70%; background:var(--amber);"></div></div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-head"><span class="prog-name">Romanian DL</span><span class="prog-val">14 → 36 kg</span></div>
+        <div class="prog-bg"><div class="prog-fill" style="width:58%; background:var(--green);"></div></div>
+      </div>
+    </div>
+
+    <div class="section-title">Šta pratiti i kada</div>
+    <div class="card" style="font-size:13px; color:var(--text-secondary); line-height:1.9;">
+      <div>⚖️ <strong style="color:var(--text-primary);">Telesna masa</strong> — 1× nedeljno, ujutru natašte</div>
+      <div>📏 <strong style="color:var(--text-primary);">Obim struka</strong> — 1× nedeljno, na visini pupka</div>
+      <div>📸 <strong style="color:var(--text-primary);">Fotografija</strong> — 1× na 2 nedelje</div>
+      <div>🏋️ <strong style="color:var(--text-primary);">Max težina po vežbi</strong> — posle svakog treninga</div>
+    </div>
+  </div>
+
+  <!-- ═══ AI TRENER ═══ -->
+  <div id="screen-ai" class="screen">
+    <div class="topbar">
+      <div class="topbar-title">AI trener</div>
+      <div style="width:32px; height:32px; border-radius:50%; background:var(--green-light); display:flex; align-items:center; justify-content:center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-dark)" stroke-width="2"><path d="M12 2a10 10 0 110 20A10 10 0 0112 2zM12 8v4M12 16h.01"/></svg>
+      </div>
+    </div>
+
+    <div class="quick-btns">
+      <button class="qb" onclick="askAI('Povećaj mi težine za sledeći trening')">Povećaj težine</button>
+      <button class="qb" onclick="askAI('Stagniram na bench pressu, šta da radim?')">Stagniram</button>
+      <button class="qb" onclick="askAI('Napravi mi jelovnik za danas')">Jelovnik danas</button>
+      <button class="qb" onclick="askAI('Koliko kalorija da jedem na danima treninga?')">Kalorije</button>
+      <button class="qb" onclick="askAI('Preskočio sam 2 treninga, kako da nastavim?')">Preskočio sam trening</button>
+      <button class="qb" onclick="askAI('Kad da povećam težinu na vežbama?')">Progresija</button>
+    </div>
+
+    <div class="chat-messages" id="chat-messages"></div>
+
+    <div class="chat-input-bar">
+      <input type="text" id="chat-input" placeholder="Pitaj trenera..." onkeydown="if(event.key==='Enter')sendChat()" />
+      <button class="send-btn" onclick="sendChat()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ PROFIL ═══ -->
+  <div id="screen-profile" class="screen">
+    <div class="topbar">
+      <div class="topbar-title">Moj profil</div>
+    </div>
+
+    <div class="profile-hero">
+      <div class="p-avatar" id="prof-avatar">?</div>
+      <div>
+        <div class="p-name" id="prof-name">Korisnik</div>
+        <div class="p-email" id="prof-email">email</div>
+      </div>
+    </div>
+
+    <div class="section-title">Fizički podaci</div>
+    <div class="card" id="prof-data">
+      <div class="info-row"><span class="info-k">Visina</span><span class="info-v" id="pv-visina">—</span></div>
+      <div class="info-row"><span class="info-k">Težina (start)</span><span class="info-v" id="pv-tezina">—</span></div>
+      <div class="info-row"><span class="info-k">Ciljna težina</span><span class="info-v" id="pv-cilj">—</span></div>
+      <div class="info-row"><span class="info-k">Godine / Pol</span><span class="info-v" id="pv-god">—</span></div>
+    </div>
+
+    <div class="section-title">Plan</div>
+    <div class="card">
+      <div class="info-row"><span class="info-k">Cilj</span><span class="info-v" id="pv-goal">—</span></div>
+      <div class="info-row"><span class="info-k">Iskustvo</span><span class="info-v" id="pv-exp">—</span></div>
+      <div class="info-row"><span class="info-k">Dani nedeljno</span><span class="info-v" id="pv-days">—</span></div>
+    </div>
+
+    <div class="section-title">Ciljevi</div>
+    <div class="card">
+      <div id="prof-badges"></div>
+    </div>
+
+    <div class="section-title">Uvoz istorije treninga</div>
+    <div class="card">
+      <div class="import-note">Nalepi prepisku sa prethodnim trenerom — AI će analizirati i automatski ažurirati tvoj profil.</div>
+      <div class="form-field">
+        <label>Prepiska / istorija</label>
+        <textarea id="import-text" rows="5" placeholder="Nalepi tekst ovde..."></textarea>
+      </div>
+      <button class="btn-primary" onclick="importHistory()">Analiziraj i ažuriraj profil</button>
+      <div class="toast" id="import-toast">Profil ažuriran na osnovu istorije!</div>
+    </div>
+
+    <div class="section-title">Podešavanja cilja</div>
+    <div class="card">
+      <div class="form-field">
+        <label>Ciljna težina (kg)</label>
+        <input type="number" id="goal-weight" placeholder="npr. 83" step="0.5" />
+      </div>
+      <button class="btn-primary" onclick="saveGoal()">Sačuvaj cilj</button>
+      <div class="toast" id="goal-toast">Cilj sačuvan!</div>
+    </div>
+
+    <div style="padding: 0 16px 16px;">
+      <button class="btn-secondary" onclick="doLogout()">Odjavi se</button>
+    </div>
+  </div>
+
+  <!-- ═══ BOTTOM NAV ═══ -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="nav-item active" id="nav-dashboard" onclick="goScreen('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="nav-label">Pregled</span>
+    </div>
+    <div class="nav-item" id="nav-plan" onclick="goScreen('plan')">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/><polyline points="9 12 11 14 15 10"/></svg>
+      <span class="nav-label">Plan</span>
+    </div>
+    <div class="nav-item" id="nav-progress" onclick="goScreen('progress')">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span class="nav-label">Napredak</span>
+    </div>
+    <div class="nav-item" id="nav-ai" onclick="goScreen('ai')">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span class="nav-label">AI trener</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="goScreen('profile')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label">Profil</span>
+    </div>
+  </nav>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════
+const DB = 'ft_users_v2';
+const SESS = 'ft_session';
+
+function getUsers() { try { return JSON.parse(localStorage.getItem(DB) || '{}'); } catch { return {}; } }
+function saveUsers(u) { localStorage.setItem(DB, JSON.stringify(u)); }
+function getSession() { try { return JSON.parse(localStorage.getItem(SESS) || 'null'); } catch { return null; } }
+function saveSession(s) { localStorage.setItem(SESS, JSON.stringify(s)); }
+function clearSession() { localStorage.removeItem(SESS); }
+
+function getUserData() {
+  const sess = getSession();
+  if (!sess) return null;
+  const users = getUsers();
+  return users[sess.email] || null;
+}
+
+function saveUserData(data) {
+  const sess = getSession();
+  if (!sess) return;
+  const users = getUsers();
+  users[sess.email] = { ...users[sess.email], ...data };
+  saveUsers(users);
+}
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+let authMode = 'login';
+
+function toggleAuthMode() {
+  authMode = authMode === 'login' ? 'register' : 'login';
+  const isReg = authMode === 'register';
+  document.getElementById('auth-heading').textContent = isReg ? 'Kreiraj nalog' : 'Dobrodošao u FitTrack';
+  document.getElementById('auth-subheading').textContent = isReg ? 'Unesite podatke za registraciju' : 'Personalizovani AI trening za svakoga';
+  document.getElementById('auth-submit-btn').textContent = isReg ? 'Registruj se' : 'Prijavi se';
+  document.getElementById('field-name').style.display = isReg ? 'block' : 'none';
+  document.getElementById('auth-toggle-txt').textContent = isReg ? 'Već imaš nalog? ' : 'Nemaš nalog? ';
+  document.getElementById('auth-toggle-link').textContent = isReg ? 'Prijavi se' : 'Registruj se';
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+function showError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function doAuth() {
+  const email = (document.getElementById('inp-email').value || '').trim().toLowerCase();
+  const pass = document.getElementById('inp-pass').value || '';
+  const name = (document.getElementById('inp-name').value || '').trim();
+  const users = getUsers();
+
+  if (!email || !pass) { showError('Unesite email i lozinku.'); return; }
+  if (pass.length < 6) { showError('Lozinka mora imati najmanje 6 karaktera.'); return; }
+
+  if (authMode === 'register') {
+    if (users[email]) { showError('Nalog sa tim emailom već postoji.'); return; }
+    users[email] = {
+      name: name || email.split('@')[0],
+      pass,
+      profile: {},
+      measurements: [],
+      completedWorkouts: [],
+      streak: 0,
+      createdAt: Date.now()
+    };
+    saveUsers(users);
+    saveSession({ email, name: users[email].name });
+    startOnboarding();
+  } else {
+    if (!users[email] || users[email].pass !== pass) { showError('Pogrešan email ili lozinka.'); return; }
+    saveSession({ email, name: users[email].name });
+    checkOnboardingDone();
+  }
+}
+
+function demoLogin() {
+  const users = getUsers();
+  const demoEmail = 'demo@fittrack.app';
+  if (!users[demoEmail]) {
+    users[demoEmail] = {
+      name: 'Demo korisnik',
+      pass: 'demo123',
+      profile: { goal: 'mrsavljenje', exp: 'pocetnik', days: '4', visina: 178, tezina: 88.7, godine: 42, pol: 'M', goalWeight: 83 },
+      measurements: [
+        { date: Date.now() - 21*86400000, masa: 88.7, struk: 92 },
+        { date: Date.now() - 14*86400000, masa: 88.2, struk: 91 },
+        { date: Date.now() - 7*86400000, masa: 87.8, struk: 90 },
+        { date: Date.now(), masa: 87.3, struk: 89 }
+      ],
+      completedWorkouts: [Date.now()-6*86400000, Date.now()-4*86400000, Date.now()-2*86400000],
+      streak: 12,
+      createdAt: Date.now() - 30*86400000
+    };
+    saveUsers(users);
+  }
+  saveSession({ email: demoEmail, name: 'Demo korisnik' });
+  checkOnboardingDone();
+}
+
+function checkOnboardingDone() {
+  const data = getUserData();
+  if (data && data.profile && data.profile.goal) {
+    enterApp();
+  } else {
+    startOnboarding();
+  }
+}
+
+function startOnboarding() {
+  showScreen('onboard');
+  onboardStep = 0;
+  onboardData = {};
+  updateOnboardUI();
+}
+
+// ═══════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════
+let onboardStep = 0;
+let onboardData = {};
+
+function selectOption(el, key, value) {
+  el.closest('.option-grid').querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  onboardData[key] = value;
+}
+
+function nextOnboardStep() {
+  if (onboardStep === 0 && !onboardData.goal) { alert('Izaberi cilj da nastaviš.'); return; }
+  if (onboardStep === 1 && !onboardData.exp) { alert('Izaberi iskustvo da nastaviš.'); return; }
+  if (onboardStep === 2 && !onboardData.days) { alert('Izaberi broj dana da nastaviš.'); return; }
+  if (onboardStep === 3) {
+    const v = document.getElementById('onb-visina').value;
+    const t = document.getElementById('onb-tezina').value;
+    if (!v || !t) { alert('Unesi visinu i težinu da nastaviš.'); return; }
+    onboardData.visina = parseFloat(v);
+    onboardData.tezina = parseFloat(t);
+    onboardData.godine = parseInt(document.getElementById('onb-godine').value) || 0;
+    onboardData.pol = document.getElementById('onb-pol').value || 'M';
+    saveUserData({ profile: onboardData });
+    enterApp();
+    return;
+  }
+  onboardStep++;
+  updateOnboardUI();
+}
+
+function updateOnboardUI() {
+  document.querySelectorAll('.onboard-step').forEach((s, i) => {
+    s.classList.toggle('active', i === onboardStep);
+  });
+  document.querySelectorAll('.pdot').forEach((d, i) => {
+    d.classList.toggle('active', i === onboardStep);
+  });
+  document.getElementById('onboard-step-label').textContent = `Korak ${onboardStep + 1} od 4`;
+  document.getElementById('onboard-next-btn').textContent = onboardStep === 3 ? 'Završi' : 'Nastavi';
+}
+
+// ═══════════════════════════════════════════
+// APP ENTRY
+// ═══════════════════════════════════════════
+function enterApp() {
+  const sess = getSession();
+  const data = getUserData();
+  const name = sess ? sess.name : 'Korisnik';
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
+
+  ['dash-avatar', 'prof-avatar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = initials;
+  });
+  document.getElementById('dash-uname').textContent = name.split(' ')[0];
+  document.getElementById('prof-name').textContent = name;
+  document.getElementById('prof-email').textContent = sess ? sess.email : '';
+
+  const h = new Date().getHours();
+  const greeting = h < 12 ? 'Dobro jutro' : h < 18 ? 'Dobar dan' : 'Dobro veče';
+  document.getElementById('dash-greeting').textContent = `${greeting}, ${name.split(' ')[0]}!`;
+  document.getElementById('dash-date').textContent = new Date().toLocaleDateString('sr-Latn', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  loadProfileUI(data);
+  loadDashboard(data);
+  loadPlan(data);
+  loadMassChart(data);
+  initChat(data);
+
+  document.getElementById('bottom-nav').classList.add('visible');
+  showScreen('dashboard');
+}
+
+// ═══════════════════════════════════════════
+// SCREEN NAVIGATION
+// ═══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('nav-' + id);
+  if (nav) nav.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goScreen(id) {
+  showScreen(id);
+}
+
+// ═══════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════
+function loadDashboard(data) {
+  const profile = (data && data.profile) || {};
+  const measurements = (data && data.measurements) || [];
+  const streak = (data && data.streak) || 0;
+  const completed = (data && data.completedWorkouts) || [];
+  const days = parseInt(profile.days) || 4;
+
+  const thisWeekCount = completed.filter(ts => {
+    const d = new Date(ts);
+    const now = new Date();
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - now.getDay());
+    return d >= weekStart;
+  }).length;
+
+  document.getElementById('d-treninzi').innerHTML = `${thisWeekCount}<span class="metric-unit"> / ${days}</span>`;
+  document.getElementById('d-treninzi-sub').textContent = thisWeekCount >= days ? 'Nedelja završena!' : `${days - thisWeekCount} preostaje`;
+  document.getElementById('d-treninzi-sub').className = 'metric-delta' + (thisWeekCount >= days ? '' : ' neutral');
+
+  document.getElementById('d-streak').innerHTML = `${streak}<span class="metric-unit"> dana</span>`;
+  document.getElementById('d-streak-sub').textContent = streak > 0 ? (streak >= 7 ? 'Sjajno!' : 'Nastavi!') : 'Počni danas!';
+
+  if (measurements.length > 0) {
+    const last = measurements[measurements.length - 1];
+    const first = measurements[0];
+    const current = parseFloat(last.masa).toFixed(1);
+    const diff = (parseFloat(first.masa) - parseFloat(last.masa)).toFixed(1);
+    document.getElementById('d-masa').innerHTML = `${current}<span class="metric-unit"> kg</span>`;
+    document.getElementById('d-masa-sub').textContent = diff > 0 ? `▼ −${diff} kg od starta` : 'Uneto merenje';
+    document.getElementById('d-masa-sub').className = 'metric-delta' + (diff > 0 ? '' : ' neutral');
+
+    const goalW = profile.goalWeight || (profile.tezina - 6);
+    const toGo = Math.max(0, parseFloat(last.masa) - goalW).toFixed(1);
+    document.getElementById('d-cilj').innerHTML = `${toGo}<span class="metric-unit"> kg</span>`;
+    document.getElementById('d-cilj-sub').textContent = `cilj: ${goalW} kg`;
+  }
+
+  const days7 = ['N', 'P', 'U', 'S', 'Č', 'P', 'S'];
+  const today = new Date().getDay();
+  const dotsEl = document.getElementById('dash-streak-dots');
+  dotsEl.innerHTML = '';
+  for (let i = 6; i >= 0; i--) {
+    const dayIdx = (today - i + 7) % 7;
+    const isToday = i === 0;
+    const wasActive = completed.some(ts => {
+      const d = new Date(ts);
+      const check = new Date();
+      check.setDate(check.getDate() - i);
+      return d.toDateString() === check.toDateString();
+    });
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot ' + (isToday ? 's-today' : wasActive ? 's-on' : 's-off');
+    dot.textContent = days7[dayIdx];
+    dotsEl.appendChild(dot);
+  }
+
+  const goalTips = {
+    mrsavljenje: 'Danas je gornji dan. Fokus na lat mašinu i bench — povećaj za 2.5 kg ako si prošli put sve serije odradio čisto.',
+    masa: 'Danas je gornji dan. Guraj bench press na 4×6–8 — tu se pravi masa.',
+    snaga: 'Fokus na složene vežbe: bench, lat, veslanje. Forme pre kilaže.',
+    kondicija: 'Dobro veče! Uradi planirani trening i dodaj 15 min kardija na kraju.'
+  };
+  const goal = profile.goal || 'mrsavljenje';
+  document.getElementById('dash-ai-tip').textContent = goalTips[goal] || goalTips.mrsavljenje;
+}
+
+// ═══════════════════════════════════════════
+// PLAN
+// ═══════════════════════════════════════════
+const UPPER_A = [
+  { name: 'Bench press', detail: '4 × 8 · 27.5 kg' },
+  { name: 'Lat mašina', detail: '4 × 10 · 42.5 kg' },
+  { name: 'Veslanje na sajli', detail: '3 × 10 · 50 kg' },
+  { name: 'Lateral raise', detail: '3 × 15 · 7 kg' },
+  { name: 'Triceps sajla', detail: '3 × 12 · 17 kg' },
+  { name: 'Biceps bučice', detail: '3 × 12 · 10 kg' },
+];
+
+const SCHEDULE_4 = [
+  { day: 'Uto', type: 'Gornji A', cls: 'day-upper' },
+  { day: 'Čet', type: 'Donji B', cls: 'day-lower' },
+  { day: 'Sub', type: 'Gornji A + bazen', cls: 'day-swim' },
+  { day: 'Ned', type: 'Donji B + bazen', cls: 'day-swim' },
+];
+
+function loadPlan(data) {
+  const exEl = document.getElementById('today-exercises');
+  exEl.innerHTML = UPPER_A.map(ex => `
+    <div class="ex-row">
+      <div>
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-detail">${ex.detail}</div>
+      </div>
+      <button class="log-btn" onclick="toggleLog(this)">Zabeleži</button>
+    </div>
+  `).join('');
+
+  const sched = document.getElementById('weekly-schedule');
+  sched.innerHTML = SCHEDULE_4.map(s => `
+    <div class="schedule-row">
+      <span class="schedule-day">${s.day}</span>
+      <span class="day-pill ${s.cls}">${s.type}</span>
+      <div class="schedule-check" onclick="this.classList.toggle('done')"></div>
+    </div>
+  `).join('');
+}
+
+function toggleLog(btn) {
+  btn.classList.toggle('done');
+  btn.textContent = btn.classList.contains('done') ? 'Urađeno' : 'Zabeleži';
+}
+
+// ═══════════════════════════════════════════
+// MEASUREMENTS
+// ═══════════════════════════════════════════
+function saveMeasurement() {
+  const masa = parseFloat(document.getElementById('inp-masa').value);
+  const struk = parseFloat(document.getElementById('inp-struk').value);
+  const osecaj = document.getElementById('inp-osecaj').value;
+
+  if (!masa) { alert('Unesi telesnu masu.'); return; }
+
+  const data = getUserData() || {};
+  const measurements = data.measurements || [];
+  measurements.push({ date: Date.now(), masa, struk: struk || null, osecaj });
+  saveUserData({ measurements });
+
+  loadMassChart(getUserData());
+  document.getElementById('inp-masa').value = '';
+  document.getElementById('inp-struk').value = '';
+  document.getElementById('inp-osecaj').value = '';
+
+  const updated = getUserData();
+  loadDashboard(updated);
+
+  const t = document.getElementById('meas-toast');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+
+function loadMassChart(data) {
+  const measurements = (data && data.measurements) || [];
+  const chartEl = document.getElementById('mass-chart');
+
+  if (measurements.length === 0) {
+    chartEl.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-hint);font-size:13px;padding:20px 0;">Unesi prvo merenje</div>';
+    return;
+  }
+
+  const last = measurements[measurements.length - 1];
+  const first = measurements[0];
+  document.getElementById('start-mass').textContent = parseFloat(first.masa).toFixed(1);
+  document.getElementById('current-mass').textContent = parseFloat(last.masa).toFixed(1);
+
+  const maxM = Math.max(...measurements.map(m => m.masa));
+  const minM = Math.min(...measurements.map(m => m.masa));
+  const range = maxM - minM || 1;
+  const maxH = 80;
+
+  const colors = ['#9FE1CB', '#5DCAA5', '#1D9E75', '#EF9F27', '#5DCAA5', '#1D9E75', '#0F6E56'];
+  chartEl.innerHTML = measurements.slice(-7).map((m, i, arr) => {
+    const h = Math.round(20 + ((m.masa - minM) / range) * maxH);
+    const lbl = new Date(m.date).toLocaleDateString('sr-Latn', { day: 'numeric', month: 'numeric' });
+    const color = i === arr.length - 1 ? '#EF9F27' : colors[i % colors.length];
+    return `<div class="bc">
+      <div class="bc-val">${parseFloat(m.masa).toFixed(1)}</div>
+      <div class="bc-bar" style="height:${h}px;background:${color};"></div>
+      <div class="bc-lbl">${lbl}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════
+function loadProfileUI(data) {
+  const p = (data && data.profile) || {};
+  document.getElementById('pv-visina').textContent = p.visina ? `${p.visina} cm` : '—';
+  document.getElementById('pv-tezina').textContent = p.tezina ? `${parseFloat(p.tezina).toFixed(1)} kg` : '—';
+  document.getElementById('pv-cilj').textContent = p.goalWeight ? `${p.goalWeight} kg` : '—';
+  document.getElementById('pv-god').textContent = p.godine && p.pol ? `${p.godine} god. / ${p.pol === 'M' ? 'Muško' : 'Žensko'}` : '—';
+
+  const goalLabels = { mrsavljenje: 'Mršavljenje', masa: 'Masa', snaga: 'Snaga', kondicija: 'Kondicija' };
+  const expLabels = { pocetnik: 'Početnik (< 1 god.)', srednji: 'Srednji (1–3 god.)', napredno: 'Napredno (3+ god.)' };
+  document.getElementById('pv-goal').textContent = goalLabels[p.goal] || '—';
+  document.getElementById('pv-exp').textContent = expLabels[p.exp] || '—';
+  document.getElementById('pv-days').textContent = p.days ? `${p.days} dana` : '—';
+
+  const badgesEl = document.getElementById('prof-badges');
+  const badges = [];
+  if (p.goal === 'mrsavljenje') { badges.push(['badge-green', 'Mršavljenje'], ['badge-green', 'Stomak'], ['badge-green', 'Definicija']); }
+  if (p.goal === 'masa') { badges.push(['badge-blue', 'Mišićna masa'], ['badge-blue', 'Snaga']); }
+  badges.push(['badge-amber', 'Napredniji početnik']);
+  badgesEl.innerHTML = badges.map(([cls, txt]) => `<span class="badge ${cls}">${txt}</span>`).join('');
+}
+
+function saveGoal() {
+  const gw = parseFloat(document.getElementById('goal-weight').value);
+  if (!gw) { alert('Unesi ciljnu težinu.'); return; }
+  const profile = (getUserData() || {}).profile || {};
+  profile.goalWeight = gw;
+  saveUserData({ profile });
+  loadDashboard(getUserData());
+  document.getElementById('pv-cilj').textContent = `${gw} kg`;
+  const t = document.getElementById('goal-toast');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2000);
+}
+
+function importHistory() {
+  const txt = document.getElementById('import-text').value.trim();
+  if (!txt) { alert('Nalepi prepisku da nastavim.'); return; }
+
+  // Simple keyword extraction from pasted history
+  const profile = (getUserData() || {}).profile || {};
+  if (txt.match(/88\.7|88,7/)) { profile.tezina = 88.7; }
+  if (txt.match(/178\s*cm/i)) { profile.visina = 178; }
+  if (txt.match(/mršavlje|stomak|definicij/i)) { profile.goal = 'mrsavljenje'; }
+  if (txt.match(/poče(tnik|tni)/i)) { profile.exp = 'pocetnik'; }
+  if (txt.match(/utorak.*četvrtak|4.+dan/i)) { profile.days = '4'; }
+
+  saveUserData({ profile });
+  loadProfileUI(getUserData());
+  document.getElementById('import-text').value = '';
+  const t = document.getElementById('import-toast');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+
+// ═══════════════════════════════════════════
+// AI CHAT
+// ═══════════════════════════════════════════
+const AI_RESPONSES = [
+  { keys: ['bench', 'grudi', 'potisak'], ans: (p) => `Na osnovu tvog profila, bench press je trenutno najslabija karika u gornjem delu. Fokusiraj se na 4×8 sa sporim spuštanjem (3 sek dole). Sledeći trening probaj ${p.goal === 'snaga' ? '32.5' : '30'} kg i gledaj da forma ostane savršena u svim serijama.` },
+  { keys: ['stagni', 'stoji', 'ne napreduje', 'ista tezin'], ans: () => `Stagnacija posle 10+ nedelja je normalna — telo se adaptiralo. Preporuka: uzmi jednu deload nedelju (sve težine na 60%), odmori se dobro, pa se vrati jači. To radi bolje od forsiranja.` },
+  { keys: ['jelovnik', 'jelo', 'ishrana', 'šta da jedem'], ans: (p) => `Danas:\n☀️ Doručak — 4 jaja + 80g ovsenih pahuljica + banana\n🌿 Ručak — 180g pileće + 150g pirinča + salata\n💪 Pre treninga — banana + jogurt (60 min pre)\n🌙 Večera — 180g lososa + brokoli\nProteini cilj: ${p.tezina ? Math.round(p.tezina * 1.9) : 170}g` },
+  { keys: ['kalorij', 'kcal', 'koliko da jedem'], ans: (p) => `Za tvoj cilj (${p.goal || 'mršavljenje'}) preporuka je:\n🏋️ Dani treninga: ~2100–2200 kcal\n😴 Dani odmora: ~1850–1950 kcal\nProteini: ${p.tezina ? Math.round(p.tezina * 1.9) : 170}g dnevno — ne smeš ići ispod toga da ne gubiš mišić.` },
+  { keys: ['povećaj', 'povecaj', 'težine', 'tezine', 'progres'], ans: () => `Na osnovu tvog napretka, sledeći trening probaj:\n• Bench press → 30 kg\n• Lat mašina → 45 kg\n• Leg press → 120 kg\n• RDL → 38 kg\n• Veslanje → 52.5 kg\nPravilo: povećaj samo kada sve serije prođu sa dobrom formom.` },
+  { keys: ['preskočio', 'preskocio', 'propustio', 'nisam trenirao'], ans: () => `Nema panike — 2–3 propuštena treninga ne ruiniraju napredak. Jednostavno se vrati u ritam bez pokušaja da "nadoknađuješ". Isti plan, iste težine, normalan tempo. Snaga ne pada za vikend.` },
+  { keys: ['plivanje', 'bazen'], ans: () => `Plivanje je odličan kardio i aktivni oporavak. Kraul 15–20 min posle treninga (umeren tempo) je idealno. Subotom i nedeljom uz saunu pravi kombinacija za skidanje stomaka i oporavak.` },
+  { keys: ['upala', 'boli', 'bol'], ans: () => `Blaga upala mišića (DOMS) je normalna, posebno kada povećavaš težine. Traje 24–72h. Ako je oštra bol u zglobu — stani i odmori. Ako je samo pečenje u mišiću — to je dobar znak, nastavi.` },
+  { keys: ['sauna'], ans: () => `Sauna posle plivanja: 1–2 ulaska po 8–12 minuta. Mlak tuš između ulazaka, voda obavezno posle. Ne idi u saunu ako si dehidriran ili jako umoran. Ne topi direktno mast, ali ubrzava oporavak i smanjuje kortizol.` },
+  { keys: ['deload', 'odmor', 'pauza'], ans: () => `Deload nedelja svakih 6–8 nedelja je pametno, ne lenjost. Radi iste vežbe, ali na 60% težine i 2–3 serije umesto 4. Telo se oporavlja, hormonalni sistem se resetuje, i po povratku gotovo uvek digneš veće težine.` },
+];
+
+function initChat(data) {
+  const chatEl = document.getElementById('chat-messages');
+  const profile = (data && data.profile) || {};
+  const name = (getSession() || {}).name || '';
+  chatEl.innerHTML = '';
+  addAIMsg(`Zdravo${name ? ', ' + name.split(' ')[0] : ''}! Ja sam tvoj AI trener. Poznajem tvoj profil${profile.goal ? ` (cilj: ${profile.goal})` : ''} i napredak. Postavi mi bilo koje pitanje o treningu, ishrani ili napretku.`);
+}
+
+function addAIMsg(text) {
+  const el = document.getElementById('chat-messages');
+  const msg = document.createElement('div');
+  msg.className = 'msg msg-ai';
+  msg.textContent = text;
+  el.appendChild(msg);
+  msg.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function addUserMsg(text) {
+  const el = document.getElementById('chat-messages');
+  const msg = document.createElement('div');
+  msg.className = 'msg msg-user';
+  msg.textContent = text;
+  el.appendChild(msg);
+  msg.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function showTyping() {
+  const el = document.getElementById('chat-messages');
+  const t = document.createElement('div');
+  t.className = 'msg msg-typing';
+  t.id = 'typing-indicator';
+  t.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  el.appendChild(t);
+  t.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+function getAIResponse(q) {
+  const ql = q.toLowerCase();
+  const data = getUserData() || {};
+  const profile = data.profile || {};
+  for (const r of AI_RESPONSES) {
+    if (r.keys.some(k => ql.includes(k))) return r.ans(profile);
+  }
+  return `Dobro pitanje! Na osnovu tvog profila${profile.goal ? ` (${profile.goal})` : ''}, preporuka je da se fokusiraš na progresivno opterećenje — male ali redovne povećanje težine svake nedelje. Ako imaš specifičniji upit, napiši mi detalje.`;
+}
+
+function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const q = (inp.value || '').trim();
+  if (!q) return;
+  inp.value = '';
+  addUserMsg(q);
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    addAIMsg(getAIResponse(q));
+  }, 800 + Math.random() * 500);
+}
+
+function askAI(q) {
+  goScreen('ai');
+  setTimeout(() => {
+    addUserMsg(q);
+    showTyping();
+    setTimeout(() => {
+      removeTyping();
+      const data = getUserData() || {};
+      addAIMsg(getAIResponse(q));
+    }, 900);
+  }, 150);
+}
+
+// ═══════════════════════════════════════════
+// LOGOUT
+// ═══════════════════════════════════════════
+function doLogout() {
+  clearSession();
+  document.getElementById('bottom-nav').classList.remove('visible');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-auth').classList.add('active');
+  document.getElementById('inp-email').value = '';
+  document.getElementById('inp-pass').value = '';
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const sess = getSession();
+  if (sess) {
+    checkOnboardingDone();
+  }
+});
+</script>
+</body>
+</html>
